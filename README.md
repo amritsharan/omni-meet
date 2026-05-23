@@ -18,8 +18,11 @@ Omni-Meet is a premium, feature-rich Google Meet clone. In addition to high-fide
 Omni-Meet includes background security checks to assist hosts and examiners in conducting secure meetings and exams:
 * **Tab Switch / Focus Blur Detection:** Automatically registers and broadcasts security alerts when the participant switches tabs or clicks outside the meeting window.
 * **Clipboard Auditing:** Flags copy-and-paste events inside the application (frequently used with external AI assistants or search tools).
-* **Virtual display/GPU audit:** Inspects WebGL renderer details to flag VM-based or virtual/remote drivers (e.g., Citrix, VirtualBox, VMware, SwiftShader, basic software renderers) commonly used for remote access or screen routing.
-* **Virtual Device Auditing:** Enumerates active media input devices to detect and log virtual cameras/mics (e.g., OBS Virtual Camera, VB-Audio, Voicemeeter) routing unauthorized feeds.
+* **Virtual Display & GPU Auditing:** Sniffs WebGL renderers and vendor profiles to immediately catch virtual machines or remote desktop tools (e.g., AnyDesk, UltraViewer, TeamViewer, RemotePC, Citrix, VirtualBox, VMware, SwiftShader).
+* **Virtual Device Auditing:** Enumerates system audio/video inputs to flag virtual drivers (e.g., OBS Virtual Camera, AnyDesk Audio, VB-Cable, Voicemeeter) routing artificial feeds.
+* **Capped Display Refresh Rate Sniffing (FPS Auditing):** Approximates screen refresh rate via browser loop timing. Remote viewer engines (RDP, TeamViewer, UltraViewer) throttle rendering to save bandwidth (usually <= 30 FPS). If focused screen updates are capped at low refresh rates, an alert is triggered.
+* **Synthetic Cursor Warp Auditing:** Tracks mouse movement velocities. Remote operators control clients via simulated input injection, causing the cursor to "teleport" across large distances instantaneously (e.g., >350px in <15ms) without natural physical acceleration paths.
+* **Enforced Entire Screen Sharing:** Audits screensharing tracks. If a participant attempts to hide background remote access software (like AnyDesk) by sharing only a single application window or browser tab, the engine fires a restricted screenshare warning.
 
 ---
 

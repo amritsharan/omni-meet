@@ -619,6 +619,16 @@ async function toggleScreenShare() {
       
       const screenTrack = screenStream.getVideoTracks()[0];
       
+      // Audit screen sharing type to prevent sharing just a tab/window to hide remote apps
+      try {
+        const settings = screenTrack.getSettings();
+        if (settings && settings.displaySurface && settings.displaySurface !== 'monitor') {
+          sendSecurityAlert('restricted-screenshare', `Shared ${settings.displaySurface} instead of Entire Screen (possible remote app concealment)`);
+        }
+      } catch (auditErr) {
+        console.warn("Failed to audit screenshare settings:", auditErr);
+      }
+      
       // Replace video tracks for all peers
       Object.keys(peers).forEach(socketId => {
         const senders = peers[socketId].pc.getSenders();
@@ -983,9 +993,13 @@ function initProctoringChecks() {
       const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
       if (debugInfo) {
         const renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || "";
-        console.log("System WebGL GPU Renderer:", renderer);
+        const vendor = gl.getParameter(gl.VENDOR) || "";
+        console.log("System WebGL GPU Renderer:", renderer, "| Vendor:", vendor);
         
-        const isVirtualGPU = /basic render|virtualbox|citrix|vmware|swiftshader|software/i.test(renderer);
+        // Expanded to explicitly target AnyDesk, UltraViewer, TeamViewer, RemotePC, Citrix, VNC, RDP, SwiftShader, VMs
+        const isVirtualGPU = /basic render|virtualbox|citrix|vmware|swiftshader|software|remote|rdp|vbox|parallels|qemu|llvmpipe|microsoft remote|adshadow|ultraviewer|anydesk|teamviewer|remotepc/i.test(renderer) || 
+                             /swiftshader|vmware|oracle|citrix|virtualbox|parallels/i.test(vendor.toLowerCase());
+        
         if (isVirtualGPU) {
           setTimeout(() => {
             sendSecurityAlert('virtual-gpu', `Virtual/Remote Display Driver active (GPU: ${renderer})`);
@@ -997,14 +1011,14 @@ function initProctoringChecks() {
     console.warn("Failed GPU hardware audit:", e);
   }
 
-  // D. Audio/Video Devices Virtual Driver audit
+  // D. Audio/Video Devices Virtual/Remote Driver audit
   async function auditMediaDevices() {
     try {
       const devices = await navigator.mediaDevices.enumerateDevices();
       devices.forEach(device => {
         const label = device.label.toLowerCase();
-        // Look for typical virtual camera/audio routing keywords or remote redirection devices
-        const isVirtual = /virtual|cable|obs|vb-audio|voicemeeter|manycam|remotebuild|rdp/i.test(label);
+        // Sniff for virtual/redirection keywords specifically used by AnyDesk, UltraViewer, TeamViewer, RemotePC, RDP, Chrome Remote Desktop
+        const isVirtual = /virtual|cable|obs|vb-audio|voicemeeter|manycam|remotebuild|rdp|anydesk|ultraviewer|teamviewer|remotepc|logmein|gotomypc|spiceworks|splashtop|mirror|e2esoft|splitcam|camo|droidcam|ivcam|epoccam|chromecast|remote/i.test(label);
         if (isVirtual && label.length > 0) {
           sendSecurityAlert('virtual-device', `Virtual/Redirected device active: ${device.label} (${device.kind})`);
         }
@@ -1020,6 +1034,90 @@ function initProctoringChecks() {
   // Listen for hot-plugs (e.g. starting OBS Virtual Camera mid-meeting)
   navigator.mediaDevices.addEventListener('devicechange', () => {
     setTimeout(auditMediaDevices, 1000);
+  });
+
+  // E. Auditing Refresh Rate (Low FPS throttle typical of remote software / RDP sessions)
+  let frameTimes = [];
+  let lastFrameTime = performance.now();
+  let fpsAlertTriggered = false;
+  window.lowFPSCount = 0;
+  
+  function checkFPS(now) {
+    if (!document.hasFocus()) {
+      // Ignore background tabs which browsers throttle natively
+      lastFrameTime = now;
+      requestAnimationFrame(checkFPS);
+      return;
+    }
+    
+    const delta = now - lastFrameTime;
+    lastFrameTime = now;
+    
+    // Ignore frame-skips due to tab activation/loading (unusually large deltas)
+    if (delta < 200) {
+      frameTimes.push(delta);
+      if (frameTimes.length > 100) {
+        frameTimes.shift();
+      }
+    }
+    
+    if (frameTimes.length >= 90) {
+      const avgDelta = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length;
+      const fps = 1000 / avgDelta;
+      
+      // Remote viewing tools (AnyDesk, UltraViewer, TeamViewer, RDP) typically compress/throttle feed to <= 30fps.
+      if (fps < 32 && !fpsAlertTriggered) {
+        window.lowFPSCount = (window.lowFPSCount || 0) + 1;
+        // Require low FPS to persist for ~6-8 seconds to avoid alert on transient lag spikes
+        if (window.lowFPSCount > 5) {
+          sendSecurityAlert('low-fps-remote', `Capped screen refresh rate detected (~${Math.round(fps)} FPS) - Possible Remote Connection or virtual driver active`);
+          fpsAlertTriggered = true;
+        }
+      } else {
+        window.lowFPSCount = 0;
+      }
+    }
+    requestAnimationFrame(checkFPS);
+  }
+  requestAnimationFrame(checkFPS);
+
+  // F. Synthetic Pointer Injection (Mouse Warp Check)
+  // Remote desktop software relays coordinates and warps the cursor instantly across huge distances.
+  let lastMouseX = null;
+  let lastMouseY = null;
+  let lastMouseTime = null;
+  let isMouseInside = false;
+
+  window.addEventListener('mouseenter', () => {
+    isMouseInside = true;
+    lastMouseX = null;
+    lastMouseY = null;
+  });
+
+  window.addEventListener('mouseleave', () => {
+    isMouseInside = false;
+    lastMouseX = null;
+    lastMouseY = null;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    const now = performance.now();
+    
+    if (lastMouseX !== null && lastMouseY !== null && lastMouseTime !== null && isMouseInside) {
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      const dt = now - lastMouseTime;
+      
+      // If mouse jumped more than 350px in less than 15ms inside the page, it represents abnormal warping
+      if (distance > 350 && dt < 15) {
+        sendSecurityAlert('synthetic-input', `Abnormal cursor movement: instant warp of ${Math.round(distance)}px in ${Math.round(dt)}ms (possible remote controller input)`);
+      }
+    }
+    
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+    lastMouseTime = now;
   });
 }
 
