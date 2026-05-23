@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meeting - Google Meet Clone</title>
+  <meta name="description" content="Active meeting room. Collaborate with video, audio, screen share, chat, whiteboard, and live captions.">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="room-container">
+    <!-- Main screen layout (Video grid + Sidebar drawers) -->
+    <div class="room-main-layout">
+      
+      <!-- Video stream grid area -->
+      <section class="video-area">
+        <div class="video-grid cols-1" id="video-grid">
+          
+          <!-- Local Video Card (Self) -->
+          <div class="video-card local" id="local-video-card">
+            <video id="local-video" autoplay playsinline muted></video>
+            
+            <!-- Avatar Placeholder (Cam disabled) -->
+            <div class="video-card-avatar" id="local-avatar-placeholder" style="display: none;">
+              <div class="avatar-circle" id="local-avatar-text">Y</div>
+            </div>
+            
+            <!-- Video Overlay Controls -->
+            <div class="video-card-overlay">
+              <span class="user-name-tag">You</span>
+              <div class="card-status-icons">
+                <span class="status-icon-badge muted" id="local-mic-status-badge" style="display: none;">
+                  <i class="material-icons">mic_off</i>
+                </span>
+                <span class="status-icon-badge hand-raised" id="local-hand-status-badge" style="display: none;">
+                  <i class="material-icons">pan_tool</i>
+                </span>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- Live Closed Captions Display -->
+        <div class="caption-overlay" id="caption-overlay">
+          <!-- Transcripts are injected here -->
+        </div>
+
+        <!-- Collaborative Whiteboard overlay -->
+        <div class="whiteboard-panel" id="whiteboard-panel">
+          <div class="whiteboard-header">
+            <h3>Collaborative Whiteboard</h3>
+            <div class="whiteboard-toolbar">
+              <div class="whiteboard-color-picker">
+                <button class="color-btn color-black selected" data-color="#000000" title="Black"></button>
+                <button class="color-btn color-red" data-color="#ea4335" title="Red"></button>
+                <button class="color-btn color-blue" data-color="#1a73e8" title="Blue"></button>
+                <button class="color-btn color-green" data-color="#34a853" title="Green"></button>
+              </div>
+              <button class="btn-whiteboard-action" id="btn-clear-board">Clear Board</button>
+            </div>
+            <button class="btn-close-whiteboard" id="btn-close-whiteboard" title="Close Whiteboard">
+              <i class="material-icons">close</i>
+            </button>
+          </div>
+          <div class="whiteboard-body">
+            <canvas class="whiteboard-canvas" id="whiteboard-canvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sidebar Panel: Chat & Participants -->
+      <!-- Chat Sidebar -->
+      <aside class="sidebar-panel" id="chat-sidebar">
+        <div class="sidebar-header">
+          <h3>In-call messages</h3>
+          <button class="btn-close-sidebar" id="btn-close-chat-sidebar">
+            <i class="material-icons">close</i>
+          </button>
+        </div>
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages">
+            <!-- Messages are injected here -->
+          </div>
+          <div class="chat-input-area">
+            <textarea class="chat-input" id="chat-input" placeholder="Send a message..." rows="1"></textarea>
+            <button class="btn-send-message" id="btn-send-message" title="Send message">
+              <i class="material-icons">send</i>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- People Sidebar -->
+      <aside class="sidebar-panel" id="people-sidebar">
+        <div class="sidebar-header">
+          <h3>People</h3>
+          <button class="btn-close-sidebar" id="btn-close-people-sidebar">
+            <i class="material-icons">close</i>
+          </button>
+        </div>
+        <div class="participants-list" id="participants-list">
+          <!-- Participant items are injected here -->
+        </div>
+      </aside>
+      
+    </div>
+
+    <!-- Bottom Controls Shelf -->
+    <footer class="control-shelf">
+      <!-- Meeting Details (Left) -->
+      <div class="control-left">
+        <div class="room-time-code">
+          <span id="room-time-display">12:30 PM</span>
+          <span style="color: var(--text-muted);">|</span>
+          <div class="room-code-badge" id="btn-copy-code-badge" title="Copy meeting link">
+            <span id="room-code-text">room-code</span>
+            <i class="material-icons">content_copy</i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Controls (Center) -->
+      <div class="control-center">
+        <!-- Mic Toggle -->
+        <button class="btn-control" id="btn-room-mic" title="Toggle Mic">
+          <i class="material-icons" id="room-mic-icon">mic</i>
+        </button>
+        
+        <!-- Video Toggle -->
+        <button class="btn-control" id="btn-room-cam" title="Toggle Camera">
+          <i class="material-icons" id="room-cam-icon">videocam</i>
+        </button>
+
+        <!-- Captions Toggle -->
+        <button class="btn-control" id="btn-room-captions" title="Turn on Captions">
+          <i class="material-icons">subtitles</i>
+        </button>
+
+        <!-- Screen Share -->
+        <button class="btn-control" id="btn-room-screen" title="Present now">
+          <i class="material-icons">present_to_all</i>
+        </button>
+
+        <!-- Whiteboard Toggle -->
+        <button class="btn-control" id="btn-room-whiteboard" title="Collaborative Whiteboard">
+          <i class="material-icons">draw</i>
+        </button>
+
+        <!-- Hand Raise -->
+        <button class="btn-control" id="btn-room-hand" title="Raise hand">
+          <i class="material-icons">pan_tool</i>
+        </button>
+
+        <!-- End Call (Leave) -->
+        <button class="btn-control end-call" id="btn-room-leave" title="Leave call">
+          <i class="material-icons">call_end</i>
+        </button>
+      </div>
+
+      <!-- Info/Chat Toggles (Right) -->
+      <div class="control-right">
+        <!-- Room Info Trigger -->
+        <button class="btn-utility" id="btn-info-drawer" title="Meeting details">
+          <i class="material-icons">info</i>
+        </button>
+
+        <!-- People Sidebar Trigger -->
+        <button class="btn-utility" id="btn-people-drawer" title="Show everyone">
+          <i class="material-icons">people</i>
+        </button>
+
+        <!-- Chat Sidebar Trigger -->
+        <button class="btn-utility" id="btn-chat-drawer" title="Chat with everyone">
+          <i class="material-icons">chat</i>
+          <span class="badge-dot" id="chat-badge-dot" style="display: none;"></span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification template -->
+  <div id="toast-container" style="position: fixed; bottom: 96px; left: 24px; z-index: 100; display: flex; flex-direction: column; gap: 10px;"></div>
+
+  <!-- Libraries -->
+  <script src="/socket.io/socket.io.js"></script>
+  
+  <!-- Custom scripts -->
+  <script src="js/whiteboard.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/room.js"></script>
+</body>
+</html>

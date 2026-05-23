@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Meet Clone - Premium Video Meetings</title>
+  <meta name="description" content="Premium video meetings. Now free for everyone. Re-engineered Google Meet clone with WebRTC, Socket.io, collaborative whiteboard, and live captions.">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="landing-container">
+    <!-- Header -->
+    <header class="landing-header">
+      <div class="logo-container">
+        <div class="logo-icon">M</div>
+        <div class="logo-text">Google <span>Meet</span></div>
+      </div>
+      <div class="header-right">
+        <div class="clock-display" id="clock-display">12:30 PM • Sat, May 23</div>
+        <button class="btn-utility" title="Support"><i class="material-icons">help_outline</i></button>
+        <button class="btn-utility" title="Feedback"><i class="material-icons">feedback</i></button>
+        <button class="btn-utility" title="Settings"><i class="material-icons">settings</i></button>
+        <div class="header-avatar" title="User Profile">U</div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="landing-main">
+      <!-- Left side: CTA & inputs -->
+      <section class="landing-left">
+        <h1 class="landing-title">Premium video meetings.<br>Now free for everyone.</h1>
+        <p class="landing-subtitle">We re-engineered the service we built for secure business meetings, Google Meet, to make it free and available on any device.</p>
+        
+        <div class="action-row">
+          <div class="meeting-dropdown">
+            <button class="btn-new-meeting" id="btn-new-meeting">
+              <i class="material-icons">video_call</i>
+              New meeting
+            </button>
+            <div class="dropdown-menu" id="meeting-dropdown-menu">
+              <button class="dropdown-item" id="btn-create-later">
+                <i class="material-icons">link</i>
+                Create a meeting for later
+              </button>
+              <button class="dropdown-item" id="btn-start-instant">
+                <i class="material-icons">add</i>
+                Start an instant meeting
+              </button>
+            </div>
+          </div>
+
+          <div class="input-container">
+            <i class="material-icons" style="color: var(--text-secondary); margin-right: 10px;">keyboard</i>
+            <input type="text" id="room-code-input" placeholder="Enter a code or link" autocomplete="off">
+          </div>
+          <button class="btn-join" id="btn-join-meeting" disabled>Join</button>
+        </div>
+
+        <div class="divider"></div>
+        
+        <div class="learn-more">
+          <a href="#">Learn more</a> about Google Meet clones
+        </div>
+      </section>
+
+      <!-- Right side: Carousel -->
+      <section class="landing-right">
+        <div class="carousel-container">
+          <div class="carousel-slides">
+            <!-- Slide 1 -->
+            <div class="slide active">
+              <div class="slide-graphic">
+                <i class="material-icons" style="color: var(--accent-blue);">link</i>
+              </div>
+              <div class="carousel-text">
+                <h3 class="carousel-title">Get a link you can share</h3>
+                <p class="carousel-subtitle">Click <strong>New meeting</strong> to get a link you can send to people you want to meet with</p>
+              </div>
+            </div>
+            <!-- Slide 2 -->
+            <div class="slide">
+              <div class="slide-graphic">
+                <i class="material-icons" style="color: var(--accent-green);">security</i>
+              </div>
+              <div class="carousel-text">
+                <h3 class="carousel-title">Your meeting is safe</h3>
+                <p class="carousel-subtitle">Our encrypted connections keep your conversations secure and private</p>
+              </div>
+            </div>
+            <!-- Slide 3 -->
+            <div class="slide">
+              <div class="slide-graphic">
+                <i class="material-icons" style="color: var(--accent-yellow);">subtitles</i>
+              </div>
+              <div class="carousel-text">
+                <h3 class="carousel-title">Live Closed Captions</h3>
+                <p class="carousel-subtitle">Understand each other better with real-time speech transcription powered by Web Speech API</p>
+              </div>
+            </div>
+            <!-- Slide 4 -->
+            <div class="slide">
+              <div class="slide-graphic">
+                <i class="material-icons" style="color: var(--accent-red);">gesture</i>
+              </div>
+              <div class="carousel-text">
+                <h3 class="carousel-title">Interactive Whiteboard</h3>
+                <p class="carousel-subtitle">Brainstorm and sketch collaboratively in real-time with all participants</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="carousel-dots">
+            <span class="dot active" data-slide="0"></span>
+            <span class="dot" data-slide="1"></span>
+            <span class="dot" data-slide="2"></span>
+            <span class="dot" data-slide="3"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Dialog for "Create for later" link sharing -->
+  <div id="link-dialog" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 200; align-items: center; justify-content: center;">
+    <div style="background: var(--bg-secondary); padding: 24px; border-radius: 8px; width: 100%; max-width: 400px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow);">
+      <h3 style="margin-bottom: 12px; font-weight: 500;">Here's the link to your meeting</h3>
+      <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; line-height: 20px;">Copy this link and send it to people you want to meet with. Make sure you save it so you can use it later too.</p>
+      <div style="display: flex; background: var(--bg-tertiary); padding: 12px; border-radius: 4px; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+        <span id="created-link-text" style="font-size: 14px; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px;"></span>
+        <button id="btn-copy-link" class="btn-utility" style="width: 32px; height: 32px;" title="Copy link"><i class="material-icons" style="font-size: 18px;">content_copy</i></button>
+      </div>
+      <div style="display: flex; justify-content: flex-end;">
+        <button id="btn-close-dialog" style="background: var(--accent-blue); padding: 8px 16px; border-radius: 4px; font-weight: 500; font-size: 14px;">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

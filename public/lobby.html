@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lobby - Google Meet Clone</title>
+  <meta name="description" content="Prepare your camera and microphone before joining the Google Meet call.">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="landing-container">
+    <!-- Header -->
+    <header class="landing-header">
+      <div class="logo-container">
+        <div class="logo-icon">M</div>
+        <div class="logo-text">Google <span>Meet</span></div>
+      </div>
+      <div class="header-right">
+        <div id="room-code-display" style="font-size: 16px; font-weight: 500; padding: 6px 12px; background-color: var(--bg-secondary); border-radius: 4px; border: 1px solid var(--border-color);">room-code</div>
+      </div>
+    </header>
+
+    <!-- Lobby Setup Area -->
+    <main class="lobby-main">
+      <!-- Left side: Camera Preview and Device Toggles -->
+      <section class="lobby-left">
+        <div class="preview-card">
+          <!-- Video element -->
+          <video class="preview-video" id="preview-video" autoplay playsinline muted></video>
+          
+          <!-- Avatar/Placeholder shown when camera is off -->
+          <div class="preview-placeholder" id="preview-placeholder" style="display: none;">
+            <div class="preview-avatar" id="preview-avatar">U</div>
+            <p style="color: var(--text-secondary); font-size: 14px;">Camera is off</p>
+          </div>
+
+          <!-- Mic and Video Circular Controls -->
+          <div class="preview-controls">
+            <button class="btn-circle" id="btn-toggle-mic" title="Toggle Microphone">
+              <i class="material-icons" id="mic-icon">mic</i>
+            </button>
+            <button class="btn-circle" id="btn-toggle-cam" title="Toggle Camera">
+              <i class="material-icons" id="cam-icon">videocam</i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Volume meter below preview -->
+        <div class="lobby-volume-container">
+          <i class="material-icons" id="volume-icon" style="font-size: 18px;">mic</i>
+          <span style="min-width: 80px;">Mic Level:</span>
+          <div class="volume-bar">
+            <div class="volume-indicator" id="volume-indicator"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right side: Join info & Nickname input -->
+      <section class="lobby-right">
+        <h2>Ready to join?</h2>
+        
+        <div class="nickname-input-group">
+          <label for="nickname-input">What's your name?</label>
+          <input type="text" class="lobby-input" id="nickname-input" placeholder="Enter your name" autocomplete="off" maxlength="20">
+        </div>
+
+        <div class="join-controls">
+          <button class="btn-join-now" id="btn-join-now" disabled>Join now</button>
+          <p id="permission-info" style="color: var(--text-secondary); font-size: 12px; text-align: center; line-height: 16px; margin-top: 8px;">
+            Please allow camera and microphone permissions when prompted by your browser to join the meeting properly.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/lobby.js"></script>
+</body>
+</html>
